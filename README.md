@@ -33,6 +33,11 @@
 
 </div>
 
+## Live Links
+
+- **Frontend:** [https://ai-agent-loop.vercel.app/](https://ai-agent-loop.vercel.app/)
+- **Backend API:** [https://aidevelopmentteam-production.up.railway.app/](https://aidevelopmentteam-production.up.railway.app/) (Swagger docs at `/docs`)
+
 ---
 
 ## 🌐 Overview
