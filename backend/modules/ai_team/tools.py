@@ -21,14 +21,20 @@ def list_files(config: RunnableConfig) -> str:
 
 
 @tool
-def read_file(path: str, config: RunnableConfig) -> str:
-   """Read the latest text of a file, e.g. calculator.py."""
+def read_file(config: RunnableConfig, path: str = "") -> str:
+   """Read a file by its relative path, e.g. calculator.py. Always provide path."""
+   if not path:
+       return "Error: provide the relative path of the file to read."
    return run_files(config).get(path, "File not found.")
 
 
 @tool
-def write_file(path: str, content: str, config: RunnableConfig) -> str:
-   """Create a file or replace its entire contents. Use a relative path."""
+def write_file(config: RunnableConfig, path: str = "", content: str = "") -> str:
+   """Create or replace a file. Provide both its relative path and complete content."""
+   if not path:
+       return "Error: provide a relative path like calculator.py."
+   if not content:
+       return "Error: provide the complete file content."
    files = run_files(config)
    p = PurePosixPath(path)
    if not path or p.is_absolute() or ".." in p.parts:
