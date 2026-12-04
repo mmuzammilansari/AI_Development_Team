@@ -24,7 +24,18 @@ class Run(SQLModel, table=True):
 
 @cache  # connects on first use, so the offline tests never need a database
 def engine():
-    url = os.getenv("DATABASE_URL").replace("postgresql://", "postgresql+psycopg://", 1)
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL is not configured")
+    # Railway and other providers may supply either postgres:// or postgresql://.
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+    elif url.startswith("postgresql+psycopg://"):
+        pass
+    else:
+        raise RuntimeError("DATABASE_URL must use a PostgreSQL URL")
     e = create_engine(url)
     SQLModel.metadata.create_all(e)  # creates the runs table if it doesn't exist
     return e

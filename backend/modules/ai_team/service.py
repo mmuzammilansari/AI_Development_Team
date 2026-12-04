@@ -1,5 +1,6 @@
 import io
 import logging
+import os
 import zipfile
 
 
@@ -7,11 +8,14 @@ from fastapi import HTTPException
 from sqlmodel import Session
 
 
-from core.database.postgres import Run, engine
-from modules.ai_team.graph import build_team
-from langfuse.langchain import CallbackHandler
+from backend.core.database.postgres import Run, engine
+from backend.modules.ai_team.graph import build_team
+try:
+    from langfuse.langchain import CallbackHandler
+except ImportError:  # tracing is optional; it must never prevent a run
+    CallbackHandler = None
 
-from core.mcp import load_mcp_tools
+from backend.core.mcp import load_mcp_tools
 
 _team = None
 log = logging.getLogger(__name__)
@@ -21,11 +25,12 @@ async def get_team():
     global _team  # built on the first request, so the server can start without a model key
     if _team is None:
 
-        try:
-            docs_tools = await load_mcp_tools()
-        except Exception:
-            log.warning("\n*** Unable to load tools... *** \n")
-            docs_tools = []
+        docs_tools = []
+        if os.getenv("CONTEXT7_MCP_ENABLED", "false").lower() in {"1", "true", "yes"}:
+            try:
+                docs_tools = await load_mcp_tools()
+            except Exception:
+                log.exception("Context7 tools failed to load; continuing without them")
 
         _team = build_team(docs_tools=docs_tools)
     return _team
@@ -80,7 +85,22 @@ def prepare(message, parent_id=None):
             messages = [("user", parent.message), ("assistant", parent.answer)]
 
     messages.append(("user", message))
-    config = {"configurable": {"files": files}, "recursion_limit": 60, "callbacks": [CallbackHandler()], "run_name": "ai-development-team-agent"}
+    callbacks = []
+    if (
+        CallbackHandler
+        and os.getenv("LANGFUSE_SECRET_KEY")
+        and os.getenv("LANGFUSE_PUBLIC_KEY")
+    ):
+        try:
+            callbacks.append(CallbackHandler())
+        except Exception:
+            log.exception("Langfuse callback initialization failed; continuing without tracing")
+    config = {
+        "configurable": {"files": files},
+        "recursion_limit": 40,
+        "callbacks": callbacks,
+        "run_name": "ai-development-team-agent",
+    }
     return messages, files, config
 
 

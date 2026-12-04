@@ -7,10 +7,10 @@ from langchain_openai import ChatOpenAI
 from langgraph_supervisor import create_supervisor
 
 
-from modules.ai_team.tools import list_files, read_file, web_search, write_file
+from backend.modules.ai_team.tools import list_files, read_file, web_search, write_file
 
 
-MAX_DEVELOPER_PASSES = 3
+MAX_DEVELOPER_PASSES = 2
 
 
 # ponytail: both speak the OpenAI API, so one ChatOpenAI class covers both
@@ -29,8 +29,10 @@ LLMS = {
 
 
 def create_chat_model(llm="groq"):
-   # max_retries: free tiers hit tokens-per-minute limits; this waits them out
-   return ChatOpenAI(**LLMS[llm], temperature=0, max_retries=6)
+   # Keep retries bounded: long provider backoffs can make a run appear stuck.
+   if llm == "groq" and not LLMS[llm]["api_key"]:
+      raise RuntimeError("GROQ_API_KEY is not configured on the backend")
+   return ChatOpenAI(**LLMS[llm], temperature=0, max_retries=2, timeout=90)
 
 
 

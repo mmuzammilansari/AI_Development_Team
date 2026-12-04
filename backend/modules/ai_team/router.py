@@ -5,8 +5,8 @@ from fastapi import APIRouter, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
 
-from modules.ai_team import service
-from modules.ai_team.schema import ChatRequest
+from backend.modules.ai_team import service
+from backend.modules.ai_team.schema import ChatRequest
 
 ai_agent_router = APIRouter(prefix="/api/team")
 
