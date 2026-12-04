@@ -5,7 +5,10 @@ import "server-only";
 const TIMEOUT_MS = 600_000; // a full plan -> code -> review loop can take a few minutes
 
 export async function forward(path: string, init?: RequestInit, { raw = false } = {}): Promise<Response> {
-  const configured = process.env.BACKEND_URL || "http://localhost:8000";
+  // Keep production pointed at Railway even if Vercel's env var is missing.
+  // Local development can still override this with BACKEND_URL in .env.local.
+  const configured = (process.env.BACKEND_URL || "https://aidevelopmentteam-production.up.railway.app/")
+    .replace(/^(https?)\\:/i, "$1:");
   let base: URL;
   try {
     base = new URL(configured.endsWith("/") ? configured : `${configured}/`);
