@@ -8,14 +8,14 @@ from fastapi import HTTPException
 from sqlmodel import Session
 
 
-from backend.core.database.postgres import Run, engine
-from backend.modules.ai_team.graph import build_team
+from core.database.postgres import Run, engine
+from modules.ai_team.graph import build_team
 try:
     from langfuse.langchain import CallbackHandler
 except ImportError:  # tracing is optional; it must never prevent a run
     CallbackHandler = None
 
-from backend.core.mcp import load_mcp_tools
+from core.mcp import load_mcp_tools
 
 _team = None
 log = logging.getLogger(__name__)

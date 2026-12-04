@@ -7,7 +7,7 @@ from langchain_openai import ChatOpenAI
 from langgraph_supervisor import create_supervisor
 
 
-from backend.modules.ai_team.tools import list_files, read_file, web_search, write_file
+from modules.ai_team.tools import list_files, read_file, web_search, write_file
 
 
 MAX_DEVELOPER_PASSES = 2

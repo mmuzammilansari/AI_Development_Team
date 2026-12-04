@@ -3,10 +3,10 @@ from fastapi import FastAPI
 from dotenv import load_dotenv
 
 #import database
-from backend.core.database.postgres import engine
+from core.database.postgres import engine
 
 # import routes
-from backend.modules.ai_team.router import ai_agent_router
+from modules.ai_team.router import ai_agent_router
 
 #load DB
 load_dotenv()
