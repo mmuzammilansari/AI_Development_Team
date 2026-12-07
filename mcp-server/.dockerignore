@@ -1,0 +1,6 @@
+# Files Docker should NOT copy into the build context.
+.venv
+__pycache__
+*.pyc
+.git
+.env
