@@ -1,8 +1,8 @@
 services:
-mcp-server:
-  build: .
-  image: mcp-server
-  container_name: mcp-server
-  port:
-    - "8080:8080"
-  restart: 
+  mcp-server:
+    build: .
+    image: mcp-server
+    container_name: mcp-server
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

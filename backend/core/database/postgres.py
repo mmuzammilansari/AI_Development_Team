@@ -36,7 +36,8 @@ def engine():
         pass
     else:
         raise RuntimeError("DATABASE_URL must use a PostgreSQL URL")
-    e = create_engine(url)
+    # Neon closes idle connections; pre-ping replaces a dead one instead of failing the request.
+    e = create_engine(url, pool_pre_ping=True)
     SQLModel.metadata.create_all(e)  # creates the runs table if it doesn't exist
     return e
 

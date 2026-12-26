@@ -43,7 +43,7 @@ test('proxy: adds the API key, validates input, hides backend errors', { timeout
     const res = await post({ message: '  make calc  ', parent_id: RUN_ID, extra: 'drop me' });
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), run);
-    assert.deepEqual(requests.at(-1), { url: '/api/team/chat', key: 'test-key', body: { message: 'make calc', parent_id: RUN_ID } });
+    assert.deepEqual(requests.at(-1), { url: '/api/team/chat/stream', key: 'test-key', body: { message: 'make calc', parent_id: RUN_ID } });
   });
   await t.test('gets a run and streams the zip download', async () => {
     assert.deepEqual(await (await fetch(`${base}/api/team/runs/${RUN_ID}`)).json(), run);
